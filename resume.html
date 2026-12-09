@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#c6dcf0">
+    <meta name="description" content="Walk through Saliha Fataliyeva's interactive 3D resume museum and discover her education, skills, experience, and projects.">
+    <title>My Resume Museum — Saliha Fataliyeva</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="resume.css">
+    <script src="script.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+    <script src="resume3d.js" defer></script>
+  </head>
+  <body class="resume3d-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" id="top">
+      <div class="header-inner">
+        <a class="wordmark" href="index.html#home" aria-label="Saliha Fataliyeva home">Saliha Fataliyeva<span>.</span></a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
+          <span class="menu-toggle-label">Menu</span>
+          <span class="menu-toggle-icon" aria-hidden="true"><i></i><i></i></span>
+        </button>
+        <nav class="primary-navigation" id="primary-navigation" aria-label="Main navigation">
+          <a class="nav-link" href="index.html#home">Home</a>
+          <a class="nav-link" href="about.html">About</a>
+          <a class="nav-link" href="projects.html">Projects</a>
+          <a class="nav-link active" href="resume.html" aria-current="page">Resume</a>
+          <a class="nav-link" href="index.html#contact">Contact</a>
+          <a class="social-link header-social" href="https://github.com/" target="_blank" rel="noreferrer" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.75-1.32-3.75-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.01-.7.08-.69.08-.69 1.12.08 1.7 1.15 1.7 1.15.99 1.7 2.6 1.21 3.23.93.1-.72.39-1.21.7-1.49-2.47-.28-5.06-1.24-5.06-5.5 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.14a10.62 10.62 0 0 1 5.55 0c2.11-1.44 3.04-1.14 3.04-1.14.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3.01 0 4.27-2.6 5.21-5.08 5.49.4.34.75 1.02.75 2.06v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="museum-stage" id="museum-stage" aria-label="Interactive 3D resume museum">
+        <canvas id="museum-canvas" aria-label="A three-dimensional circular art museum. Use the controls to walk through the exhibitions."></canvas>
+        <div class="stage-vignette" aria-hidden="true"></div>
+        <p class="runtime-error" id="runtime-error" role="alert" hidden>The 3D museum needs WebGL and a connection to load its rendering engine. Please try a WebGL-enabled browser.</p>
+
+        <section class="entry-screen" id="entry-screen" aria-labelledby="museum-title">
+          <div class="entry-copy">
+            <p class="entry-kicker"><span></span> A WALK THROUGH MY STORY</p>
+            <h1 id="museum-title">MY RESUME<br><em>MUSEUM</em></h1>
+            <p class="entry-welcome">Welcome to my little world of experiences, skills, and ideas.</p>
+            <p class="entry-directions"><span aria-hidden="true">✳</span> A circular gallery. A curious guide. Stories along every wall.</p>
+            <button class="start-button" id="start-game" type="button"><span>START EXPLORING</span><i aria-hidden="true">↗</i></button>
+          </div>
+          <div class="entry-location"><span class="entry-location-dot"></span> ADA UNIVERSITY · A PERSONAL COLLECTION</div>
+        </section>
+
+        <div class="museum-hud" id="museum-hud" hidden>
+          <div class="hud-topline">
+            <div class="hud-location">
+              <span class="hud-spark" aria-hidden="true">✳</span>
+              <div><span class="hud-overline" id="hud-overline">THE MUSEUM</span><strong id="hud-title">Follow the curved gallery</strong></div>
+            </div>
+            <div class="hud-progress" aria-label="Exhibition progress">
+              <span>DISCOVERED</span><strong><b id="progress-count">0</b><i> / 12</i></strong>
+              <div class="progress-track"><span id="progress-fill"></span></div>
+            </div>
+            <div class="mini-map-panel" aria-label="Top-down museum map">
+              <span>THE MUSEUM MAP</span>
+              <svg class="museum-minimap" viewBox="0 0 220 220" role="img" aria-label="Circular top-down map showing the museum galleries and your position">
+                <circle cx="110" cy="110" r="104" class="mini-map-ground"/>
+                <circle cx="110" cy="110" r="92" class="mini-map-ring"/>
+                <circle cx="110" cy="110" r="70" class="mini-map-ring"/>
+                <circle cx="110" cy="110" r="48" class="mini-map-ring"/>
+                <circle cx="110" cy="110" r="29" class="mini-map-center"/>
+                <g class="mini-map-spokes">
+                  <path d="M110 8v73M212 110h-73M110 212v-73M8 110h73M182 38l-52 52M182 182l-52-52M38 182l52-52M38 38l52 52"/>
+                </g>
+                <g id="minimap-exhibitions" class="minimap-exhibitions"></g>
+                <path id="minimap-player" class="minimap-player" d="M0-7.5 5.1 6.75 0 4.2 -5.1 6.75Z"/>
+              </svg>
+              <span class="mini-map-key"><i></i> YOU</span>
+            </div>
+          </div>
+
+          <div class="nearby-exhibit" id="nearby-exhibit" aria-live="polite" hidden>
+            <div><span class="nearby-kicker" id="nearby-kicker">A DISPLAY NEARBY</span><strong id="nearby-title"></strong></div>
+            <button class="explore-button" id="explore-exhibit" type="button">Explore Exhibition <span aria-hidden="true">↗</span></button>
+          </div>
+
+          <div class="game-footer">
+            <div class="movement-hint"><span class="key-hint">W A S D</span><span>Move with keys or use the gallery controls</span></div>
+            <div class="control-panel" role="group" aria-label="Movement controls">
+              <button class="direction-button control-forward" type="button" data-control="forward" aria-label="Move forward">
+                <span class="control-arrow">↑</span><span class="control-label">FORWARD</span>
+              </button>
+              <button class="direction-button control-left" type="button" data-control="left" aria-label="Turn left">
+                <span class="control-arrow">←</span><span class="control-label">LEFT</span>
+              </button>
+              <button class="direction-button control-right" type="button" data-control="right" aria-label="Turn right">
+                <span class="control-arrow">→</span><span class="control-label">RIGHT</span>
+              </button>
+              <button class="direction-button control-backward" type="button" data-control="backward" aria-label="Move backward">
+                <span class="control-arrow">↓</span><span class="control-label">BACKWARD</span>
+              </button>
+            </div>
+            <div class="game-actions">
+              <button class="hud-button" id="return-entrance" type="button"><span aria-hidden="true">↶</span> Entrance</button>
+              <button class="hud-button" id="restart-game" type="button"><span aria-hidden="true">↺</span> Restart</button>
+            </div>
+          </div>
+        </div>
+
+        <section class="exhibition-modal" id="exhibition-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+          <button class="modal-backdrop" id="modal-backdrop" type="button" aria-label="Close exhibition"></button>
+          <article class="modal-card">
+            <div class="modal-heading">
+              <div><p class="modal-kicker" id="modal-kicker"></p><h2 id="modal-title"></h2></div>
+              <button class="modal-close" id="close-exhibition" type="button" aria-label="Close exhibition">×</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <p class="modal-footnote"><span aria-hidden="true">✳</span> A little more of the journey, discovered</p>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner page-shell">
+        <div class="footer-brand">
+          <a class="footer-wordmark" href="index.html#home">Saliha Fataliyeva<span>.</span></a>
+          <p>Curious by nature, creative in thinking.</p>
+        </div>
+        <nav class="footer-navigation" aria-label="Footer navigation">
+          <a href="index.html#home">Home</a><a href="about.html">About</a><a href="projects.html">Projects</a><a href="resume.html">Resume</a><a href="index.html#contact">Contact</a>
+        </nav>
+        <div class="footer-socials">
+          <a href="https://github.com/" target="_blank" rel="noreferrer" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.75-1.32-3.75-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.01-.7.08-.69.08-.69 1.12.08 1.7 1.15 1.7 1.15.99 1.7 2.6 1.21 3.23.93.1-.72.39-1.21.7-1.49-2.47-.28-5.06-1.24-5.06-5.5 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.14a10.62 10.62 0 0 1 5.55 0c2.11-1.44 3.04-1.14 3.04-1.14.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3.01 0 4.27-2.6 5.21-5.08 5.49.4.34.75 1.02.75 2.06v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/in/saliha-fataliyeva-aa90a1391" target="_blank" rel="noreferrer" aria-label="LinkedIn profile">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.74H4.97V9.2h2.96v9.54ZM6.45 7.9a1.72 1.72 0 1 1 0-3.44 1.72 1.72 0 0 1 0 3.44Zm12.3 10.84H15.8V14.1c0-1.1-.02-2.52-1.54-2.52-1.54 0-1.78 1.2-1.78 2.44v4.72H9.52V9.2h2.84v1.3h.04c.39-.75 1.36-1.54 2.8-1.54 2.99 0 3.55 1.97 3.55 4.53v5.25Z"/></svg>
+          </a>
+        </div>
+        <p class="copyright">© <span id="current-year">2026</span> Saliha Fataliyeva <span>—</span> made with curiosity.</p>
+      </div>
+    </footer>
+  </body>
+</html>
