@@ -4776,3 +4776,59 @@ Implemented the four requested improvements:
 - Increased walking speed by 17.3% and adjusted movement response and gait cadence in [resume3d.js]().
 
 Verified in the browser: intro and character views, forward/backward movement, turning, mouse controls, combined inputs, and minimap tracking. No runtime errors appeared.
+I want you to fix the character movement and camera behavior in the Resume Museum section of my website.
+
+First, carefully inspect these existing files:
+
+- resume.html
+- resume.css
+- resume3d.js
+IMPORTANT: Do not redesign or rebuild anything. Keep the existing museum architecture, character model, colors, lighting, exhibition displays, website layout, and overall visual identity exactly as they are.
+
+I am experiencing the following problems:
+
+1. The character turns too sharply and moves excessively to the left and right when I press the directional buttons.
+2. The turning feels unnatural and sometimes too sensitive.
+3. The character movement is not smooth.
+4. The camera movement may also feel too abrupt when following the character.
+Please improve the movement system with these requirements:
+
+- Make character rotation slower, smoother, and more natural.
+- Reduce excessive left/right rotation.
+- Use smooth interpolation (lerp or an appropriate damping method) instead of abrupt rotation changes.
+- Make forward and backward movement gradual and consistent.
+- Ensure that holding a directional button produces continuous, controlled movement.
+- Ensure that releasing a button stops the movement smoothly.
+- Improve camera-following behavior using smooth damping.
+- Prevent sudden camera jumps or excessive camera movement.
+- Keep the character's movement speed comfortable and realistic.
+- Preserve existing collision detection and prevent the character from passing through museum walls.
+- Ensure keyboard controls (WASD and arrow keys) and on-screen directional buttons continue to work correctly.
+- Make the controls responsive without making the character overly sensitive.
+TECHNICAL REQUIREMENTS:
+
+- Use delta time in the animation loop so movement is consistent across different frame rates.
+- Avoid conflicting animation loops or duplicate event listeners.
+- Do not break existing exhibition interactions.
+- Do not remove any existing functionality.
+- Modify only the necessary parts of the existing code.
+After implementing the changes:
+
+1. Explain briefly what you changed.
+2. Identify which files you modified.
+3. Check for JavaScript errors.
+4. Make sure the existing Resume Museum still works.
+The main goal is to make the character feel natural, smooth, and easy to control, without changing the museum's appearance.
+Updated the movement system in resume3d.js: turning is now continuous and damped rather than snapping through 90° steps, walking is slower with smoother acceleration and release, and camera follow is less abrupt. Collision handling, exhibition interactions, and controls remain in place.
+
+Only resume3d.js was modified; I inspected resume.html and resume.css without changing them.
+
+Verification: The museum loaded and entered play in the browser; keyboard and on-screen controls responded and released correctly; no browser JavaScript errors were reported; git diff --check passed. The pre-existing unrelated deletion of READ.md remains untouched.
+
+## Latest Updates – Resume Museum
+
+- Character movement now uses delta-time-based damping, with gradual forward and backward acceleration and smoother slowing after controls are released.
+- Left and right turning is continuous and damped instead of using fixed 90-degree turns. The reduced turning speed helps prevent excessive rotation, and steering eases in and out more naturally.
+- Camera following uses gentler damping to reduce abrupt movement as it follows the character.
+- Keyboard controls (WASD and arrow keys) and on-screen directional buttons continue to work. Existing collision checks and exhibition interactions are preserved.
+- The entrance transition and the museum's visual design remain unchanged.
