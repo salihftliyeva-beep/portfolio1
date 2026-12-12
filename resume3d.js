@@ -207,13 +207,10 @@ const controlKeyMap = {
 const galleryRadii = [10, 15, 20];
 const spokeAngles = Array.from({ length: 8 }, (_, index) => index * Math.PI / 4);
 const characterRadius = 0.54;
-const walkSpeed = 3.05;
-const turnSpeed = 3.1;
+const walkSpeed = 2.55;
+const turnSpeed = 0.55;
 const player = { x: 0, z: -24.8, yaw: 0 };
-let targetYaw = player.yaw;
 let moveVelocity = 0;
-let turnStepPending = false;
-let turnStepRemaining = 0;
 let scene;
 let camera;
 let renderer;
@@ -1246,7 +1243,6 @@ function returnToEntrance() {
   player.x = 0;
   player.z = -24.8;
   player.yaw = 0;
-  targetYaw = player.yaw;
   playerGroup.position.set(player.x, 0, player.z);
   playerGroup.rotation.y = player.yaw;
   playerGroup.visible = false;
@@ -1349,10 +1345,7 @@ function clearControls() {
   activeControls.clear();
   controlSources.clear();
   controlButtons.forEach((button) => button.classList.remove("is-pressed"));
-  targetYaw = player.yaw;
   moveVelocity = 0;
-  turnStepPending = false;
-  turnStepRemaining = 0;
 }
 
 function isWalkable(x, z) {
@@ -1388,34 +1381,25 @@ function canOccupy(x, z) {
 function movePlayer(deltaTime, time) {
   const left = activeControls.has("left");
   const right = activeControls.has("right");
-  const turning = left !== right;
-  const yawDifference = Math.atan2(Math.sin(targetYaw - player.yaw), Math.cos(targetYaw - player.yaw));
-  const yawStep = Math.max(-turnSpeed * deltaTime, Math.min(turnSpeed * deltaTime, yawDifference));
+  const turnInput = Number(left) - Number(right);
+  const yawStep = turnInput * turnSpeed * deltaTime;
   player.yaw = Math.atan2(Math.sin(player.yaw + yawStep), Math.cos(player.yaw + yawStep));
 
-  if (turnStepPending && Math.abs(yawDifference) <= Math.abs(yawStep) + 0.001) {
-    turnStepPending = false;
-    turnStepRemaining = 0.36;
-  }
-
   const forwardInput = Number(activeControls.has("forward")) - Number(activeControls.has("backward"));
-  const turnWalkInput = !turnStepPending && turning ? 1 : 0;
-  const turnStepInput = turnStepRemaining > 0 ? 1 : 0;
-  const movementInput = forwardInput || turnWalkInput || turnStepInput;
-  const targetSpeed = movementInput * walkSpeed;
-  const responseRate = targetSpeed === 0 ? 7.5 : 9;
-  moveVelocity += (targetSpeed - moveVelocity) * (1 - Math.exp(-deltaTime * responseRate));
-
-  if (turnStepRemaining > 0 && !turning) {
-    turnStepRemaining = Math.max(0, turnStepRemaining - deltaTime);
-  }
+  const targetSpeed = forwardInput * walkSpeed;
+  const responseRate = targetSpeed === 0 ? 5.5 : 6.5;
+  const movementDecay = Math.exp(-deltaTime * responseRate);
+  const movementDistance = targetSpeed * deltaTime
+    + (moveVelocity - targetSpeed) * (1 - movementDecay) / responseRate;
+  moveVelocity = targetSpeed + (moveVelocity - targetSpeed) * movementDecay;
 
   const startX = player.x;
   const startZ = player.z;
-  const forwardX = -Math.sin(player.yaw);
-  const forwardZ = -Math.cos(player.yaw);
-  const moveX = forwardX * moveVelocity * deltaTime;
-  const moveZ = forwardZ * moveVelocity * deltaTime;
+  const movementYaw = player.yaw - yawStep * 0.5;
+  const forwardX = -Math.sin(movementYaw);
+  const forwardZ = -Math.cos(movementYaw);
+  const moveX = forwardX * movementDistance;
+  const moveZ = forwardZ * movementDistance;
   const nextX = player.x + moveX;
   const nextZ = player.z + moveZ;
   if (canOccupy(nextX, nextZ)) {
@@ -1431,14 +1415,14 @@ function movePlayer(deltaTime, time) {
   const actualSpeed = deltaTime > 0
     ? (displacementX * forwardX + displacementZ * forwardZ) / deltaTime
     : 0;
-  const turnAmount = deltaTime > 0 ? yawStep / (deltaTime * turnSpeed) : 0;
+  const turnAmount = turnInput;
   playerGroup.rotation.y = player.yaw;
   animateCharacter(deltaTime, actualSpeed / walkSpeed, turnAmount, time);
 }
 
 function animateCharacter(deltaTime, travel, turn, time) {
   const motion = playerGroup.userData.characterMotion;
-  const blendSpeed = Math.min(1, deltaTime * 9);
+  const blendSpeed = 1 - Math.exp(-deltaTime * 9);
   const walkTarget = Math.max(-1, Math.min(1, travel));
   motion.walkBlend += (walkTarget - motion.walkBlend) * blendSpeed;
   motion.turnBlend += (turn - motion.turnBlend) * blendSpeed;
@@ -1475,7 +1459,7 @@ function updateCamera(deltaTime) {
   const behindZ = -forwardZ * 7.6;
   const desiredPosition = new THREE.Vector3(player.x + behindX, 6.2, player.z + behindZ);
   const desiredTarget = new THREE.Vector3(player.x + forwardX * 3.6, 1.8, player.z + forwardZ * 3.6);
-  const smooth = 1 - Math.exp(-deltaTime * 5.5);
+  const smooth = 1 - Math.exp(-deltaTime * 3.3);
   camera.position.lerp(desiredPosition, smooth);
   cameraTarget.lerp(desiredTarget, smooth);
   camera.lookAt(cameraTarget);
@@ -1506,7 +1490,6 @@ function updateTransition(deltaTime) {
   if (linear >= 1) {
     player.z = -15;
     player.yaw = Math.PI;
-    targetYaw = player.yaw;
     playerGroup.position.set(player.x, 0, player.z);
     playerGroup.rotation.y = player.yaw;
     mode = "play";
@@ -1540,7 +1523,6 @@ function renderFrame(time) {
 function setControl(control, isDown, source = "default") {
   if (!control) return;
   const sources = controlSources.get(control) || new Set();
-  const wasDown = sources.size > 0;
   if (isDown) {
     sources.add(source);
   } else {
@@ -1556,23 +1538,6 @@ function setControl(control, isDown, source = "default") {
   const isActive = sources.size > 0;
   const button = controlButtons.find((item) => item.dataset.control === control);
   if (button) button.classList.toggle("is-pressed", isActive);
-
-  if (isActive && !wasDown && (control === "left" || control === "right")) {
-    const oppositeControl = control === "right" ? "left" : "right";
-    if (activeControls.has(oppositeControl)) {
-      targetYaw = player.yaw;
-      turnStepPending = false;
-      turnStepRemaining = 0;
-    } else {
-      const direction = control === "right" ? -1 : 1;
-      targetYaw = Math.atan2(
-        Math.sin(player.yaw + direction * Math.PI / 2),
-        Math.cos(player.yaw + direction * Math.PI / 2)
-      );
-      turnStepPending = true;
-      turnStepRemaining = 0;
-    }
-  }
 }
 
 startButton.addEventListener("click", startExploration);
